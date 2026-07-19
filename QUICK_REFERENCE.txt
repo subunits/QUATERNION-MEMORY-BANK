@@ -1,0 +1,219 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║         QUATERNION MEMORY BANK - QUICK REFERENCE GUIDE                    ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+┌─ INITIALIZATION ───────────────────────────────────────────────────────────┐
+│                                                                             │
+│  Create new memory bank:                                                   │
+│    bank = QuaternionMemoryBank();                                          │
+│                                                                             │
+│  Load existing memory bank:                                                │
+│    bank = QuaternionMemoryBank.load('filename.mat');                       │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ QUATERNION FORMAT ────────────────────────────────────────────────────────┐
+│                                                                             │
+│  Quaternion = [s, x, y, z]  where s is scalar part                        │
+│                                                                             │
+│  Create from angle and axis:                                               │
+│    theta = pi/4;        % rotation angle in radians                        │
+│    axis = [0, 1, 0];    % rotation axis (Y-axis)                           │
+│    q = [cos(theta/2), axis * sin(theta/2)];                                │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ ADDING SNAPSHOTS ─────────────────────────────────────────────────────────┐
+│                                                                             │
+│  Add snapshot to memory:                                                   │
+│    bank = bank.addSnapshot(q, theta, label);                               │
+│    bank = bank.addSnapshot(q, theta, label, description);                  │
+│                                                                             │
+│  Example:                                                                  │
+│    q = [1, 0, 0, 0];                                                       │
+│    bank = bank.addSnapshot(q, 0, 'Home', 'Rest position');                 │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ RETRIEVING SNAPSHOTS ─────────────────────────────────────────────────────┐
+│                                                                             │
+│  Get snapshot by index:                                                    │
+│    [q, theta] = bank.getSnapshot(1);                                       │
+│                                                                             │
+│  Find snapshot by label:                                                   │
+│    idx = bank.findSnapshot('Home');                                        │
+│    if idx > 0                                                              │
+│        [q, theta] = bank.getSnapshot(idx);                                 │
+│    end                                                                     │
+│                                                                             │
+│  Get all quaternions:                                                      │
+│    all_q = bank.history;  % N × 4 array                                    │
+│                                                                             │
+│  Get all angles:                                                           │
+│    all_theta = bank.metadata.Angle;  % N × 1 array                         │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ VIEWING DATA ─────────────────────────────────────────────────────────────┐
+│                                                                             │
+│  Display summary table:                                                    │
+│    bank.displaySummary();                                                  │
+│                                                                             │
+│  View metadata table:                                                      │
+│    disp(bank.metadata);                                                    │
+│                                                                             │
+│  Get number of snapshots:                                                  │
+│    n = size(bank.history, 1);                                              │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ MODIFYING MEMORY BANK ────────────────────────────────────────────────────┐
+│                                                                             │
+│  Delete snapshot:                                                          │
+│    bank = bank.deleteSnapshot(2);  % Remove snapshot 2                     │
+│                                                                             │
+│  Create new empty bank:                                                    │
+│    bank = QuaternionMemoryBank();                                          │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ SAVING & LOADING ─────────────────────────────────────────────────────────┐
+│                                                                             │
+│  Save to MATLAB binary file (.mat):                                        │
+│    bank.save('my_rotations.mat');                                          │
+│                                                                             │
+│  Load from .mat file:                                                      │
+│    bank = QuaternionMemoryBank.load('my_rotations.mat');                   │
+│                                                                             │
+│  Export to CSV (for Excel, Python, etc.):                                  │
+│    bank.exportCSV('data.csv');                                             │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ ANALYSIS ────────────────────────────────────────────────────────────────┐
+│                                                                             │
+│  Compute angle statistics:                                                 │
+│    angles = bank.metadata.Angle;                                           │
+│    fprintf('Mean: %.4f rad (%.2f°)\n', mean(angles), rad2deg(mean(angles)));
+│    fprintf('Min: %.4f rad, Max: %.4f rad\n', min(angles), max(angles));    │
+│                                                                             │
+│  Get quaternion components:                                                │
+│    s = bank.history(:, 1);     % Scalar parts                              │
+│    x = bank.history(:, 2);     % X components                              │
+│    y = bank.history(:, 3);     % Y components                              │
+│    z = bank.history(:, 4);     % Z components                              │
+│                                                                             │
+│  Compute quaternion norms:                                                 │
+│    norms = sqrt(sum(bank.history.^2, 2));                                  │
+│                                                                             │
+│  Find quaternions with condition:                                          │
+│    large_angles = bank.history(bank.metadata.Angle > pi/2, :);            │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ INTERACTIVE VISUALIZATION ───────────────────────────────────────────────┐
+│                                                                             │
+│  Run enhanced visualization with memory bank:                              │
+│    QuaternionVisualizationWithMemory                                       │
+│                                                                             │
+│  Features:                                                                 │
+│    • Interactive slider for angle control                                  │
+│    • Save current pose as snapshot                                         │
+│    • Load saved poses from dropdown                                        │
+│    • View memory bank summary                                              │
+│    • Export data to CSV                                                    │
+│    • Clear all snapshots                                                   │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ COMMON PATTERNS ─────────────────────────────────────────────────────────┐
+│                                                                             │
+│  Pattern 1: Pose Library                                                   │
+│    bank = QuaternionMemoryBank();                                          │
+│    bank = bank.addSnapshot([1,0,0,0], 0, 'home', 'Default position');     │
+│    bank = bank.addSnapshot([0.707,0.707,0,0], pi/2, 'left', '90 left');   │
+│    bank.save('poses.mat');                                                 │
+│                                                                             │
+│  Pattern 2: Experiment Logging                                             │
+│    exp = QuaternionMemoryBank();                                           │
+│    for t = 1:100                                                           │
+│        q = sensor_read();                                                  │
+│        exp = exp.addSnapshot(q, compute_angle(q), sprintf('t=%d',t));      │
+│    end                                                                     │
+│    exp.exportCSV('results.csv');                                           │
+│                                                                             │
+│  Pattern 3: Real-time State Saving                                         │
+│    if interesting_event_occurred()                                         │
+│        bank = bank.addSnapshot(current_q, current_angle, ...               │
+│            sprintf('event_%d', num_events), 'Interesting event');          │
+│    end                                                                     │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ UNITS & CONVENTIONS ────────────────────────────────────────────────────┐
+│                                                                             │
+│  Angles: Always in RADIANS                                                 │
+│    - Convert degrees to radians:   rad = deg * pi/180                      │
+│    - Convert radians to degrees:   deg = rad * 180/pi                      │
+│    - Use rad2deg() and deg2rad()   for conversion                          │
+│                                                                             │
+│  Quaternions: Always [s, x, y, z] format (scalar first)                   │
+│    - Scalar (s) = cos(angle/2)                                             │
+│    - Vector (x,y,z) = axis * sin(angle/2)                                  │
+│    - Unit quaternions have norm = 1                                        │
+│                                                                             │
+│  Timestamps: Automatically datetime objects                               │
+│    - Stored with each snapshot                                             │
+│    - Format: DD-MMM-YYYY HH:MM:SS                                          │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ TROUBLESHOOTING ────────────────────────────────────────────────────────┐
+│                                                                             │
+│  Q: "Quaternion must be [1x4] or [4x1] array"                             │
+│  A: Ensure q is exactly 4 elements: q = [s, x, y, z]                      │
+│                                                                             │
+│  Q: Snapshot not found (idx = 0)                                           │
+│  A: Check label spelling (case-sensitive). Run displaySummary() to verify. │
+│                                                                             │
+│  Q: Error loading file                                                     │
+│  A: Check file exists with isfile(), check path is correct.               │
+│                                                                             │
+│  Q: Memory bank is empty                                                   │
+│  A: You may have cleared it. Create new bank or load from file.           │
+│                                                                             │
+│  Q: CSV export fails                                                       │
+│  A: Ensure directory exists and you have write permissions.               │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─ KEYBOARD SHORTCUTS (in visualization) ──────────────────────────────────┐
+│                                                                             │
+│  Click "Save Snapshot"   → Label and save current rotation                │
+│  Select "Load Snapshot"  → Dropdown to recall saved poses                 │
+│  Click "View Bank"       → Display summary in Command Window              │
+│  Click "Export CSV"      → Save data to spreadsheet                       │
+│  Click "Clear Bank"      → Delete all snapshots (with warning)            │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+QUICK EXAMPLES:
+
+  # Save 3 rotations:
+  bank = QuaternionMemoryBank();
+  bank = bank.addSnapshot([1, 0, 0, 0], 0, 'Start');
+  bank = bank.addSnapshot([0.7071, 0.7071, 0, 0], pi/2, 'Quarter');
+  bank = bank.addSnapshot([0, 1, 0, 0], pi, 'Full');
+  bank.save('rotations.mat');
+
+  # Load and use:
+  bank = QuaternionMemoryBank.load('rotations.mat');
+  [q, theta] = bank.getSnapshot(bank.findSnapshot('Quarter'));
+
+  # Export for analysis:
+  bank.exportCSV('analysis.csv');
+
+═════════════════════════════════════════════════════════════════════════════
+For full documentation, see MEMORY_BANK_README.md
+For examples, run: QuaternionMemoryBank_Examples
+═════════════════════════════════════════════════════════════════════════════
